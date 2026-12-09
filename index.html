@@ -61,7 +61,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .empty{margin:auto;opacity:.6;font:16px "Courier Prime",monospace;text-align:center}
 .shard{position:fixed;z-index:30;border-radius:2px;pointer-events:none}
 .kogle{align-self:center;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pinehi),var(--pine) 70%);box-shadow:0 4px 0 #a6865a,0 6px 14px rgba(0,0,0,.2);display:grid;place-items:center;transition:transform .2s}
-.kogle:hover{transform:rotate(-10deg)}.kogle:active{transform:scale(.92) rotate(8deg)}
+@media (hover:hover){.kogle:hover{transform:rotate(-10deg)}}.kogle:active{transform:scale(.92)}
 .kogle svg{width:34px;height:42px}
 </style>
 <main class="app">
@@ -240,8 +240,7 @@ const gl=$('#glimt');
 function closeGlimt(){clearTimeout(gTimer);if(!gl.hidden)hide(gl)}
 function tryGlimt(force){
   if(!force&&(glimtDone||S.set.glimt==='fra'))return;
-  const lim=force?Infinity:Date.now()-2*864e5;
-  const c=[...S.tak.filter(t=>t.at<lim).map(t=>({k:'tak',t:t.text,at:t.at})),...S.mur.filter(m=>m.riv&&m.riv<lim).map(m=>({k:'mur',t:m.text,at:m.riv}))];
+  const c=[...S.tak.map(t=>({k:'tak',t:t.text,at:t.at})),...S.mur.filter(m=>m.riv).map(m=>({k:'mur',t:m.text,at:m.riv}))];
   if(!c.length)return;
   glimtDone=true;
   const g=c[Math.floor(Math.random()*c.length)];
