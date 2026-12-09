@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tak &amp; Mur</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#e7d3ad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tak &amp; Mur">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig, varm, lidt legende; et personligt redskab, ikke en opgaveliste
+   IDEA: to kartotekskort på et skrivebord; tak forrest, mur bagved
+   PICTURE: kortstakken selv fylder skærmen; fanerne peger ud til hver sin side
+   COLOUR+TYPE: guld (tak), barkbrun (mur), lyst fyrretræ og mørk grøn; Fredoka til faner/knapper, Courier Prime til det skrevne
+   LAYOUT: én kolonne, kortene fylder højden, koglen centreret nederst */
+:root{color-scheme:light dark;--desk:light-dark(#e7d3ad,#15291e);--deskline:light-dark(#d9c193,#1c3527);--gold:#ecb942;--goldhi:#f7d97c;--goldink:#4a3112;--bark:#6c4729;--barkdk:#553720;--barkink:#f4e7d0;--pine:#dcb983;--pinehi:#eed6a8;--green:#2c4a35;--ink:light-dark(#2c4a35,#e9dcc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk) repeating-linear-gradient(90deg,transparent 0 46px,var(--deskline) 46px 47px);color:var(--ink);font:16px/1.5 "Fredoka",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.deck{position:relative;flex:1;margin:50px 0 22px}
+.card{position:absolute;inset:0;transition:transform .32s cubic-bezier(.3,.7,.3,1),filter .32s}
+.card .body{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 18px 20px}
+.tab{position:absolute;top:-48px;width:47%;height:50px;border-radius:16px 16px 0 0;font-weight:600;font-size:21px;letter-spacing:.06em;display:flex;align-items:center;justify-content:center}
+.tak .tab{left:0}.mur .tab{right:0}
+.tak .body,.tak .tab{background:var(--gold);color:var(--goldink)}
+.tak .body{border-radius:0 18px 18px 18px;align-items:center;justify-content:center}
+.mur .body,.mur .tab{background:var(--bark);color:var(--barkink)}
+.mur .body{border-radius:18px 0 18px 18px}
+.deck[data-front=tak] .tak,.deck[data-front=mur] .mur{z-index:2;transform:none;filter:drop-shadow(0 7px 10px rgba(20,30,15,.38))}
+.deck[data-front=tak] .mur,.deck[data-front=mur] .tak{z-index:1;transform:translateY(11px);filter:brightness(.78) saturate(.85)}
+.deck[data-front=tak] .mur .body>*,.deck[data-front=mur] .tak .body>*{visibility:hidden}
+.go{min-width:132px;min-height:52px;padding:8px 30px;border-radius:30px;font-weight:600;font-size:22px;transition:transform .15s}
+.go:active{transform:scale(.95)}
+.tak .go{background:var(--goldink);color:var(--goldhi);box-shadow:0 4px 0 #2e1e0a}
+.mur .go{background:var(--pine);color:var(--barkdk);box-shadow:0 4px 0 #a6865a;align-self:center;margin-top:14px}
+.tak.glow .body{animation:glow .9s ease-out}
+@keyframes glow{0%{box-shadow:inset 0 0 0 0 #fff6}35%{box-shadow:inset 0 0 60px 10px #fff8d0}100%{box-shadow:inset 0 0 0 0 #fff0}}
+.walls{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto}
+.walls li{display:flex;align-items:center;gap:10px;padding:8px 0 8px 4px;border-bottom:1px dashed rgba(244,231,208,.28);transition:height .25s,padding .25s,opacity .25s}
+.wt{flex:1;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font:17px/1.4 "Courier Prime",monospace}
+.wt::-webkit-scrollbar{display:none}
+.riv{flex:none;min-width:58px;min-height:44px;border-radius:12px;background:var(--green);color:var(--barkink);font-weight:600;font-size:17px;box-shadow:0 3px 0 #1a2e20}
+.riv:active{transform:translateY(2px);box-shadow:0 1px 0 #1a2e20}
+.empty{margin:auto;opacity:.6;font:16px "Courier Prime",monospace;text-align:center}
+.shard{position:fixed;z-index:30;border-radius:2px;pointer-events:none}
+.kogle{align-self:center;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pinehi),var(--pine) 70%);box-shadow:0 4px 0 #a6865a,0 6px 14px rgba(0,0,0,.2);display:grid;place-items:center;transition:transform .2s}
+.kogle:hover{transform:rotate(-10deg)}.kogle:active{transform:scale(.92) rotate(8deg)}
+.kogle svg{width:34px;height:42px}
+</style>
+<main class="app">
+  <div class="deck" id="deck" data-front="tak">
+    <section class="card mur" aria-label="Mur">
+      <button class="tab" data-to="mur">MUR</button>
+      <div class="body">
+        <ul class="walls" id="walls"></ul>
+        <p class="empty" id="wEmpty">Ingen mure lige nu.</p>
+        <button class="go" id="vis">vis</button>
+      </div>
+    </section>
+    <section class="card tak" id="cTak" aria-label="Tak">
+      <button class="tab" data-to="tak">TAK</button>
+      <div class="body">
+        <button class="go" id="sig">sig</button>
+      </div>
+    </section>
+    <div class="opts sheet" id="opts" role="dialog" aria-label="Muligheder" hidden>
+
+    <h2>Muligheder</h2>
+    <h3>Glimt når appen åbner</h3>
+    <div class="seg" id="seg"><button data-v="auto">forsvinder selv</button><button data-v="klik">klik væk</button><button data-v="fra">fra</button></div>
+    <button class="link" id="glimtNow">Vis et glimt nu</button>
+    <details id="dTak"><summary>Gamle tak (<span id="nTak">0</span>)</summary><ul class="list" id="lTak"></ul></details>
+    <details id="dMur"><summary>Nedrevne mure (<span id="nMur">0</span>)</summary><ul class="list" id="lMur"></ul></details>
+    <details><summary>Backup</summary><p style="margin:0 0 6px">Kopiér alle tak og mure som tekst, så du kan gemme dem et andet sted.</p><button class="link" id="copy">Kopiér alt</button> <span id="copyMsg"></span>
+      <p style="margin:12px 0 6px">Indsæt en kopieret backup her for at hente den ind:</p>
+      <textarea id="impTa" rows="4" style="width:100%;font:15px/1.4 'Courier Prime',monospace;border:1px solid #2c4a3555;border-radius:8px;background:#fff8;color:inherit;padding:8px"></textarea>
+      <button class="link" id="imp">Hent ind</button> <span id="impMsg"></span></details>
+    <div class="foot"><p class="store" id="store">Gemt på denne telefon</p></div>
+    </div>
+  </div>
+  <button class="kogle" id="optBtn" aria-label="Muligheder">
+    <svg viewBox="0 0 40 50" aria-hidden="true"><g fill="none" stroke="#2c4a35" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="7" r="4"/><path d="M20 11v34M12 18h16M6 31q1 14 14 14t14-14"/><path d="M3 34l3-4 4 3M37 34l-3-4-4 3"/></g></svg>
+  </button>
+</main>
+
+<style>
+.veil{position:fixed;inset:0;z-index:20;background:rgba(18,30,20,.45);display:flex;justify-content:center;align-items:flex-start;padding:max(14vh,env(safe-area-inset-top)) 18px 18px;opacity:0;transition:opacity .25s}
+.veil.on{opacity:1}
+.paper{width:min(100%,460px);border-radius:14px;padding:16px 16px 14px;box-shadow:0 14px 34px rgba(0,0,0,.35);transition:transform .55s cubic-bezier(.5,0,.7,.4),opacity .55s}
+.write.tak .paper{background:#fbeec4;color:var(--goldink)}
+.write.mur .paper{background:var(--pinehi);color:var(--barkdk)}
+.paper label{display:block;font-weight:600;font-size:15px;margin-bottom:6px;opacity:.8}
+.paper textarea,.paper input{width:100%;border:0;border-bottom:2px solid currentColor;background:transparent;color:inherit;font:18px/1.5 "Courier Prime",monospace;padding:6px 2px;resize:none;outline-offset:4px}
+.paper .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.x{width:44px;height:44px;border-radius:50%;font-size:24px;opacity:.65}
+.send{min-height:46px;padding:6px 26px;border-radius:26px;font-weight:600;font-size:19px}
+.write.tak .send{background:var(--goldink);color:var(--goldhi)}
+.write.mur .send{background:var(--bark);color:var(--barkink)}
+.paper.fly{transform:translateY(46vh) scale(.15) rotate(-14deg);opacity:0}
+.glimt .note{text-align:center;padding:26px 22px 22px;margin-top:6vh}
+.glimt.tak .note{background:#fbeec4;color:var(--goldink)}
+.glimt.mur .note{background:var(--pinehi);color:var(--barkdk)}
+.when{font-size:15px;opacity:.75;margin:0 0 10px}
+.gt{font:22px/1.4 "Courier Prime",monospace;margin:0;overflow-wrap:anywhere}
+.hint{font-size:13px;opacity:.6;margin:16px 0 0}
+</style>
+<div class="veil write" id="write" hidden>
+  <form class="paper" id="wForm" autocomplete="off">
+    <label for="wTa" id="wLbl">sig tak</label>
+    <textarea id="wTa" rows="3" placeholder="Jeg siger tak for …"></textarea>
+    <input id="wIn" type="text" placeholder="Muren er …" hidden>
+    <div class="row"><button type="button" class="x" id="wX" aria-label="Luk">×</button><button type="submit" class="send" id="wSend">tak</button></div>
+  </form>
+</div>
+<div class="veil glimt" id="glimt" hidden>
+  <div class="paper note" role="status"><p class="when" id="gWhen"></p><p class="gt" id="gText"></p><p class="hint" id="gHint">tryk for at lukke</p></div>
+</div>
+
+<style>
+.opts{position:absolute;inset:-48px 0 0;z-index:5;overflow-y:auto;background:var(--pinehi);color:var(--green);border-radius:18px;padding:22px 20px;box-shadow:0 10px 24px rgba(20,30,15,.35);opacity:0;transform:translateY(14px);transition:opacity .25s,transform .3s}
+.opts.on{opacity:1;transform:none}
+.kogle{position:relative;z-index:40}
+.kogle[aria-expanded=true]{transform:rotate(-14deg);background:radial-gradient(circle at 35% 30%,#fff3d6,var(--pinehi) 70%)}
+.sheet h2{font-size:26px;line-height:1.05;margin:0 0 16px}
+.sheet h3{font-size:17px;margin:20px 0 8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 30%;min-height:44px;border-radius:12px;background:#fff6;font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--green);color:var(--pinehi)}
+.link{min-height:44px;padding:0 4px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+details{border-top:1px solid #2c4a3533;padding:4px 0}
+summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.list{list-style:none;margin:0 0 10px;padding:0}
+.list li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed #2c4a3533}
+.list .d{flex:none;width:6.6em;font-size:14px;opacity:.7;white-space:nowrap}
+.list .t{flex:1;font:16px/1.4 "Courier Prime",monospace;overflow-wrap:anywhere}
+.list .del{flex:none;width:36px;height:36px;opacity:.55;font-size:20px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.store{font-size:13px;opacity:.7;margin:0}
+.close{min-height:46px;padding:0 26px;border-radius:24px;background:var(--green);color:var(--pinehi);font-weight:600}
+</style>
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='takmur.v1';
+const S={tak:[],mur:[],set:{glimt:'auto'}};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j){S.tak=j.tak||[];S.mur=j.mur||[];Object.assign(S.set,j.set||{})}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let db=null,uid=null;
+const col=k=>db.collection('data/users/'+uid+'/lists/'+k);
+const put=(k,it)=>{saveLocal();if(db)col(k).doc(it.id).set(it).catch(()=>{})};
+const del=(k,id)=>{saveLocal();if(db)col(k).doc(id).delete().catch(()=>{})};
+const putSet=()=>{saveLocal();if(db)db.collection('data/users/'+uid).doc('settings').set(Object.assign({},S.set)).catch(()=>{})};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{const d=new Date(t),o={day:'numeric',month:'long'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleDateString('da-DK',o)};
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const deck=$('#deck'),walls=$('#walls');
+
+function render(){
+  const open=S.mur.filter(m=>!m.riv).sort((a,b)=>a.at-b.at);
+  walls.innerHTML=open.map(m=>`<li data-id="${esc(m.id)}"><span class="wt">${esc(m.text)}</span><button class="riv" data-id="${esc(m.id)}">riv</button></li>`).join('');
+  $('#wEmpty').hidden=open.length>0;
+}
+
+for(const t of document.querySelectorAll('.tab'))t.addEventListener('click',()=>{deck.dataset.front=t.dataset.to});
+
+/* skrive-vinduet */
+let mode='tak';
+const wr=$('#write'),paper=$('#wForm'),ta=$('#wTa'),inp=$('#wIn');
+function show(el){el.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')))}
+function hide(el,cb){el.classList.remove('on');setTimeout(()=>{el.hidden=true;cb&&cb()},calm?0:260)}
+function openWrite(k){
+  mode=k;wr.classList.remove('tak','mur');wr.classList.add(k);paper.classList.remove('fly');
+  ta.hidden=k!=='tak';inp.hidden=k!=='mur';ta.value='';inp.value='';
+  $('#wLbl').textContent=k==='tak'?'sig tak':'vis en mur';$('#wLbl').htmlFor=k==='tak'?'wTa':'wIn';
+  $('#wSend').textContent=k;show(wr);setTimeout(()=>(k==='tak'?ta:inp).focus(),60);
+}
+$('#sig').addEventListener('click',()=>openWrite('tak'));
+$('#vis').addEventListener('click',()=>openWrite('mur'));
+$('#wX').addEventListener('click',()=>hide(wr));
+wr.addEventListener('click',e=>{if(e.target===wr)hide(wr)});
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();paper.requestSubmit()}});
+paper.addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=(mode==='tak'?ta.value:inp.value).trim().replace(/\s+/g,' ');
+  if(!text)return;
+  const it={id:nid(),text,at:Date.now()};
+  if(mode==='tak'){
+    S.tak.push(it);put('tak',it);
+    paper.classList.add('fly');
+    setTimeout(()=>{hide(wr);const c=$('#cTak');c.classList.remove('glow');void c.offsetWidth;c.classList.add('glow')},calm?0:480);
+  }else{
+    it.riv=null;S.mur.push(it);put('mur',it);hide(wr);render();
+    walls.scrollTop=walls.scrollHeight;
+  }
+});
+
+/* riv en mur ned */
+walls.addEventListener('click',e=>{
+  const b=e.target.closest('.riv');if(!b)return;
+  const m=S.mur.find(x=>x.id===b.dataset.id);if(!m||m.riv)return;
+  const li=b.closest('li');m.riv=Date.now();
+  const done=()=>{put('mur',m);render()};
+  if(calm)return done();
+  const r=li.querySelector('.wt').getBoundingClientRect(),cols=['#8a5c36','#5a3a21','#dcb983','#a4703f'];
+  for(let i=0;i<14;i++){
+    const s=document.createElement('span');s.className='shard';
+    const w=12+Math.random()*18;
+    Object.assign(s.style,{left:(r.left+Math.random()*Math.max(20,r.width-w))+'px',top:(r.top+Math.random()*r.height*.6)+'px',width:w+'px',height:'10px',background:cols[i%4]});
+    document.body.appendChild(s);
+    s.animate([{transform:'none',opacity:1},{transform:`translate(${(Math.random()-.5)*60}px,${70+Math.random()*90}px) rotate(${(Math.random()-.5)*160}deg)`,opacity:0}],{duration:650+Math.random()*250,easing:'cubic-bezier(.4,0,.9,.6)'}).onfinish=()=>s.remove();
+  }
+  li.querySelector('.wt').style.visibility='hidden';b.style.visibility='hidden';
+  setTimeout(()=>{li.style.height=li.offsetHeight+'px';li.offsetHeight;Object.assign(li.style,{height:'0px',paddingTop:'0',paddingBottom:'0',opacity:'0'})},380);
+  setTimeout(done,680);
+});
+
+/* glimt */
+let glimtDone=false,gTimer=0;
+const gl=$('#glimt');
+function closeGlimt(){clearTimeout(gTimer);if(!gl.hidden)hide(gl)}
+function tryGlimt(force){
+  if(!force&&(glimtDone||S.set.glimt==='fra'))return;
+  const lim=force?Infinity:Date.now()-2*864e5;
+  const c=[...S.tak.filter(t=>t.at<lim).map(t=>({k:'tak',t:t.text,at:t.at})),...S.mur.filter(m=>m.riv&&m.riv<lim).map(m=>({k:'mur',t:m.text,at:m.riv}))];
+  if(!c.length)return;
+  glimtDone=true;
+  const g=c[Math.floor(Math.random()*c.length)];
+  gl.classList.remove('tak','mur');gl.classList.add(g.k);
+  $('#gWhen').textContent=fmt(g.at)+(g.k==='tak'?' · du sagde tak for':' · du rev ned');
+  $('#gText').textContent=g.t;
+  const klik=S.set.glimt==='klik';$('#gHint').hidden=!klik;
+  show(gl);clearTimeout(gTimer);if(!klik)gTimer=setTimeout(closeGlimt,3800);
+}
+gl.addEventListener('click',closeGlimt);
+
+/* muligheder */
+const op=$('#opts');
+function syncOpts(){for(const b of document.querySelectorAll('#seg button'))b.setAttribute('aria-pressed',String(b.dataset.v===S.set.glimt))}
+function renderOpts(){
+  const tk=[...S.tak].sort((a,b)=>b.at-a.at),mr=S.mur.filter(m=>m.riv).sort((a,b)=>b.riv-a.riv);
+  $('#nTak').textContent=tk.length;$('#nMur').textContent=mr.length;
+  $('#lTak').innerHTML=tk.map(t=>`<li><span class="d">${esc(fmt(t.at))}</span><span class="t">${esc(t.text)}</span><button class="del" data-id="${esc(t.id)}" aria-label="Slet">×</button></li>`).join('')||'<li><span class="t">Ingen endnu.</span></li>';
+  $('#lMur').innerHTML=mr.map(m=>`<li><span class="d">${esc(fmt(m.riv))}</span><span class="t">${esc(m.text)}</span></li>`).join('')||'<li><span class="t">Ingen endnu.</span></li>';
+  syncOpts();
+}
+const ob=$('#optBtn');ob.setAttribute('aria-expanded','false');
+function closeOpts(cb){ob.setAttribute('aria-expanded','false');if(op.hidden)return cb&&cb();hide(op,cb)}
+ob.addEventListener('click',()=>{
+  if(!wr.hidden)hide(wr);closeGlimt();
+  if(!op.hidden)return closeOpts();
+  renderOpts();$('#copyMsg').textContent='';op.scrollTop=0;show(op);ob.setAttribute('aria-expanded','true');
+});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.set.glimt=b.dataset.v;putSet();syncOpts()});
+$('#glimtNow').addEventListener('click',()=>{closeOpts(()=>tryGlimt(true))});
+$('#lTak').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;S.tak=S.tak.filter(t=>t.id!==b.dataset.id);del('tak',b.dataset.id);renderOpts()});
+$('#copy').addEventListener('click',()=>{
+  const tk=[...S.tak].sort((a,b)=>a.at-b.at).map(t=>`${fmt(t.at)}: ${t.text}`);
+  const op2=S.mur.filter(m=>!m.riv).map(m=>`${fmt(m.at)}: ${m.text}`);
+  const rv=S.mur.filter(m=>m.riv).sort((a,b)=>a.riv-b.riv).map(m=>`${fmt(m.riv)}: ${m.text}`);
+  const txt=`TAK\n${tk.join('\n')}\n\nMURE JEG STÅR VED\n${op2.join('\n')}\n\nMURE JEG HAR REVET NED\n${rv.join('\n')}\n`;
+  navigator.clipboard.writeText(txt).then(()=>$('#copyMsg').textContent='Kopieret.',()=>$('#copyMsg').textContent='Kunne ikke kopiere her.');
+});
+$('#imp').addEventListener('click',()=>{
+  const M=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+  let sec='',n=0;const now=new Date();
+  const seen=new Set([...S.tak.map(t=>'t'+t.text),...S.mur.map(m=>(m.riv?'r':'m')+m.text)]);
+  for(const raw of $('#impTa').value.split('\n')){
+    const l=raw.trim();if(!l)continue;
+    if(l==='TAK'){sec='tak';continue}if(l==='MURE JEG STÅR VED'){sec='mur';continue}if(l==='MURE JEG HAR REVET NED'){sec='riv';continue}
+    const m=l.match(/^(\d{1,2})\.\s+([a-zæøå]+)(?:\s+(\d{4}))?:\s*(.+)$/i);if(!m||!sec)continue;
+    const mi=M.indexOf(m[2].toLowerCase());if(mi<0)continue;
+    let d=new Date(m[3]?+m[3]:now.getFullYear(),mi,+m[1],12);if(!m[3]&&d>now)d.setFullYear(d.getFullYear()-1);
+    const t=d.getTime(),text=m[4],key=(sec==='tak'?'t':sec==='mur'?'m':'r')+text;
+    if(seen.has(key))continue;seen.add(key);
+    if(sec==='tak'){const it={id:nid(),text,at:t};S.tak.push(it);put('tak',it)}
+    else{const it={id:nid(),text,at:t,riv:sec==='riv'?t:null};S.mur.push(it);put('mur',it)}
+    n++;
+  }
+  $('#impMsg').textContent=n?`Hentede ${n} ind.`:'Fandt intet nyt.';$('#impTa').value='';render();renderOpts();
+});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!wr.hidden)hide(wr);else if(!op.hidden)closeOpts();else closeGlimt()});
+
+render();syncOpts();tryGlimt();
+
+/* gem på kontoen, når det er muligt */
+(async()=>{
+  try{
+    if(!window.claude||!claude.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    db.collection('data/users/'+uid).doc('settings').get().then(s=>{if(s.exists){Object.assign(S.set,s.data());saveLocal();syncOpts()}}).catch(()=>{});
+    for(const k of ['tak','mur']){
+      let first=true;
+      col(k).onSnapshot(snap=>{
+        if(snap.metadata&&snap.metadata.fromCache)return;
+        const arr=snap.docs.map(x=>Object.assign({},x.data(),{id:x.id}));
+        if(first){first=false;if(!arr.length&&S[k].length){for(const it of S[k])col(k).doc(it.id).set(it).catch(()=>{});return}}
+        S[k]=arr;saveLocal();render();if(!op.hidden)renderOpts();
+        $('#store').textContent='Gemt på din Claude-konto';
+        setTimeout(()=>tryGlimt(),0);
+      },()=>{});
+    }
+  }catch(e){}
+})();
+}
+</script>
+</body>
+</html>
