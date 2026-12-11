@@ -82,7 +82,6 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
       <button class="tab" data-to="mur">MUR</button>
       <div class="body">
         <ul class="walls" id="walls"></ul>
-        <p class="empty" id="wEmpty">Ingen mure lige nu.</p>
         <button class="go" id="vis">vis</button>
       </div>
     </section>
@@ -212,7 +211,6 @@ function row(it,cls,label){return `<li data-id="${esc(it.id)}"><span class="wt">
 function render(){
   const open=S.mur.filter(m=>!m.riv).sort((a,b)=>a.at-b.at);
   walls.innerHTML=open.map(m=>row(m,'riv','riv')).join('');
-  $('#wEmpty').hidden=open.length>0;
   const pr=S.bed.filter(b=>!b.svar).sort((a,b)=>a.at-b.at);
   prays.innerHTML=pr.map(b=>row(b,'ja','tak')).join('');
   tick();
