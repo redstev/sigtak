@@ -37,7 +37,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .app{height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 44px) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 .deck{position:relative;flex:1;margin:38px 0 22px}
 .card{position:absolute;inset:0;transition:transform .32s cubic-bezier(.3,.7,.3,1),filter .32s}
-.card .body{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 18px 20px}
+.card .body{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 18px 90px}
 .tab{position:absolute;top:-36px;width:31.5%;height:38px;border-radius:14px 14px 0 0;font-weight:600;font-size:18px;letter-spacing:.06em;display:flex;align-items:center;justify-content:center}
 .tak .tab{left:0}.bed .tab{left:50%;transform:translateX(-50%)}.mur .tab{right:0}
 .tak .body,.tak .tab{background:var(--gold);color:var(--goldink)}
@@ -50,11 +50,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .card .body>*{visibility:hidden}
 .deck[data-front=tak] .tak,.deck[data-front=bed] .bed,.deck[data-front=mur] .mur{z-index:2;transform:none;filter:drop-shadow(0 7px 10px rgba(20,30,15,.38))}
 .deck[data-front=tak] .tak .body>*,.deck[data-front=bed] .bed .body>*,.deck[data-front=mur] .mur .body>*{visibility:visible}
-.go{flex:none;align-self:center;margin-top:14px;min-width:132px;min-height:52px;padding:8px 30px;border-radius:30px;font-weight:600;font-size:22px;transition:transform .15s}
+.act{position:absolute;z-index:3;bottom:20px;left:50%;translate:-50% 0}
+.go{min-width:132px;min-height:52px;padding:8px 30px;border-radius:30px;font-weight:600;font-size:22px;transition:transform .15s,background-color .25s,color .25s,box-shadow .25s}
 .go:active{transform:scale(.95)}
-.tak .go{background:var(--goldink);color:var(--goldhi);box-shadow:0 4px 0 #2e1e0a}
-.mur .go{background:var(--pine);color:var(--barkdk);box-shadow:0 4px 0 #a6865a}
-.bed .go{background:var(--sky);color:var(--skyink);box-shadow:0 4px 0 #6f9fbb}
+.deck[data-front=tak] .act{background:var(--goldink);color:var(--goldhi);box-shadow:0 4px 0 #2e1e0a}
+.deck[data-front=mur] .act{background:var(--pine);color:var(--barkdk);box-shadow:0 4px 0 #a6865a}
+.deck[data-front=bed] .act{background:var(--sky);color:var(--skyink);box-shadow:0 4px 0 #6f9fbb}
 .tak.glow .body{animation:glow .9s ease-out}
 @keyframes glow{0%{box-shadow:inset 0 0 0 0 #fff6}35%{box-shadow:inset 0 0 60px 10px #fff8d0}100%{box-shadow:inset 0 0 0 0 #fff0}}
 .walls{list-style:none;margin:0;padding:0;flex:1;overflow-y:auto}
@@ -83,22 +84,19 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
       <button class="tab" data-to="mur">MUR</button>
       <div class="body">
         <ul class="walls" id="walls"></ul>
-        <button class="go" id="vis">vis</button>
       </div>
     </section>
     <section class="card bed" aria-label="Bed">
       <button class="tab" data-to="bed">BED</button>
       <div class="body">
         <ul class="walls" id="prays"></ul>
-        <button class="go" id="bed">bed</button>
       </div>
     </section>
     <section class="card tak" id="cTak" aria-label="Tak">
       <button class="tab" data-to="tak">TAK</button>
-      <div class="body">
-        <button class="go" id="sig">sig</button>
-      </div>
+      <div class="body"></div>
     </section>
+    <button class="go act" id="act">sig</button>
     <div class="opts sheet" id="opts" role="dialog" aria-label="Muligheder" hidden>
 
     <h2>Muligheder</h2>
@@ -219,7 +217,7 @@ function render(){
 addEventListener('resize',tick);
 if(document.fonts)document.fonts.ready.then(tick);
 
-for(const t of document.querySelectorAll('.tab'))t.addEventListener('click',()=>{deck.dataset.front=t.dataset.to;tick()});
+for(const t of document.querySelectorAll('.tab'))t.addEventListener('click',()=>{deck.dataset.front=t.dataset.to;act.textContent=ACT[t.dataset.to];tick()});
 
 /* skrive-vinduet */
 let mode='tak';
@@ -233,9 +231,8 @@ function openWrite(k){
   $('#wLbl').textContent=W[k][0];$('#wLbl').htmlFor=k==='tak'?'wTa':'wIn';
   $('#wSend').textContent=W[k][1];show(wr);setTimeout(()=>(k==='tak'?ta:inp).focus(),60);
 }
-$('#sig').addEventListener('click',()=>openWrite('tak'));
-$('#bed').addEventListener('click',()=>openWrite('bed'));
-$('#vis').addEventListener('click',()=>openWrite('mur'));
+const act=$('#act'),ACT={tak:'sig',bed:'bed',mur:'vis'};
+act.addEventListener('click',()=>openWrite(deck.dataset.front));
 $('#wX').addEventListener('click',()=>hide(wr));
 wr.addEventListener('click',e=>{if(e.target===wr)hide(wr)});
 ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();paper.requestSubmit()}});
