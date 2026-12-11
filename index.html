@@ -18,6 +18,7 @@
 /* VOICE: rolig, varm, lidt legende; et personligt redskab, ikke en opgaveliste
    IDEA: tre kartotekskort på et skrivebord; tak, bed og mur
    PICTURE: kortstakken selv fylder skærmen; fanerne peger ud til hver sin side
+   SYMBOL: tro, håb og kærlighed — brunt kors (mur), gyldent anker (tak), grønt hjerte (bed) på lyseblåt
    COLOUR+TYPE: guld (tak), mørk grøn (bed), barkbrun (mur), lyst fyrretræ og lyseblå; Fredoka til faner/knapper, Courier Prime til det skrevne
    LAYOUT: én kolonne, kortene fylder højden, koglen centreret nederst */
 :root{color-scheme:light dark;--desk:#121211;--gold:#ecb942;--goldhi:#f7d97c;--goldink:#4a3112;--bark:#6c4729;--barkdk:#553720;--barkink:#f4e7d0;--pine:#dcb983;--pinehi:#eed6a8;--green:#2c4a35;--sky:#a9d5ef;--skyhi:#dcf0fb;--skyink:#173a57;--ink:#e9dcc0}
@@ -72,9 +73,9 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .walls li.svar{background:var(--gold);color:var(--goldink);border-radius:10px}
 .empty{margin:auto;opacity:.6;font:16px "Courier Prime",monospace;text-align:center}
 .shard{position:fixed;z-index:30;border-radius:2px;pointer-events:none}
-.kogle{align-self:center;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--pinehi),var(--pine) 70%);box-shadow:0 4px 0 #a6865a;display:grid;place-items:center;transition:transform .2s}
+.kogle{align-self:center;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--skyhi),var(--sky) 70%);box-shadow:0 4px 0 #6f9fbb;display:grid;place-items:center;transition:transform .2s}
 @media (hover:hover){.kogle:hover{transform:rotate(-10deg)}}.kogle:active{transform:scale(.92)}
-.kogle svg{width:34px;height:42px}
+.kogle svg{width:36px;height:45px}
 </style>
 <main class="app">
   <div class="deck" id="deck" data-front="tak">
@@ -117,7 +118,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
     </div>
   </div>
   <button class="kogle" id="optBtn" aria-label="Muligheder">
-    <svg viewBox="0 0 40 50" aria-hidden="true"><g fill="none" stroke="#2c4a35" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="7" r="4"/><path d="M20 11v34M12 18h16M6 31q1 14 14 14t14-14"/><path d="M3 34l3-4 4 3M37 34l-3-4-4 3"/></g></svg>
+    <svg viewBox="0 0 48 60" aria-hidden="true"><defs><path id="an" d="M24 20v34M8 39q1 15 16 15t16-15"/><path id="at" d="M5 42l3-4 4 3M43 42l-3-4-4 3"/><path id="cr" d="M24 3v19M16 10h16"/><path id="ht" d="M24 42c-7-5-10.5-8.5-10.5-12.5a5.2 5.2 0 0 1 10.5-2.2a5.2 5.2 0 0 1 10.5 2.2c0 4-3.5 7.5-10.5 12.5z"/></defs><g fill="none" stroke="#173a57" stroke-width="7.4" stroke-linecap="round" stroke-linejoin="round"><use href="#an"/><use href="#at"/><use href="#cr"/></g><g fill="none" stroke="#ecb942" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><use href="#an"/><use href="#at"/></g><use href="#cr" fill="none" stroke="#7a5030" stroke-width="4.4" stroke-linecap="round"/><use href="#ht" fill="#2c4a35" stroke="#173a57" stroke-width="2.2" stroke-linejoin="round"/></svg>
   </button>
 </main>
 
@@ -161,7 +162,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 .opts{position:absolute;inset:-36px 0 0;z-index:5;overflow-y:auto;background:var(--pinehi);color:var(--green);border-radius:18px;padding:22px 20px;box-shadow:0 10px 24px rgba(20,30,15,.35);opacity:0;transform:translateY(14px);transition:opacity .25s,transform .3s}
 .opts.on{opacity:1;transform:none}
 .kogle{position:relative;z-index:40}
-.kogle[aria-expanded=true]{transform:rotate(-14deg);background:radial-gradient(circle at 35% 30%,#fff3d6,var(--pinehi) 70%)}
+.kogle[aria-expanded=true]{transform:rotate(-14deg);background:radial-gradient(circle at 35% 30%,#f2faff,var(--skyhi) 70%)}
 .sheet h2{font-size:26px;line-height:1.05;margin:0 0 16px}
 .sheet h3{font-size:17px;margin:20px 0 8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
